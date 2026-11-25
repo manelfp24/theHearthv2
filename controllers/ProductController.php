@@ -17,6 +17,22 @@ class ProductController{
         include_once 'views/main.php';
     }
 
+    //API
+    //lo probamos con http://localhost:8000/index.php?controller=product&action=api en echoAPI
+    public function api(){
+        $metodo = $_SERVER['REQUEST_METHOD'];
+        if ($metodo == "GET") {
+            $products = ProductDAO::getAllJson();
+        }else if ($metodo == "DELETE") {
+            $datos = json_decode(file_get_contents('php://input'), true);   
+            ProductDAO::destroy($datos["id"]);
+            http_response_code(200);
+            //si me llega este echo en la consola significa que se ha borrado
+            echo json_encode("eliminado");
+        }
+        echo json_encode("$metodo");
+    }
+
     public function create()
     {
         $view = "views/productos/create.php";

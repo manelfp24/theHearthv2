@@ -9,6 +9,12 @@ session_start();
 include_once("config/parameters.php");
 include_once("config/dataBase.php");
 
+// API = cuando recibamos por el get un action = action trabajaremos con datos tipo json
+if (isset ($_GET["action"]) && $_GET["action"] == "api") {
+    header("Acces-Control-Allow-Origin: *");
+    header("Content-Type: application/json; charset=utf-8");
+}
+
 //función para gestionar errores
 function showError($code, $message)
 {
