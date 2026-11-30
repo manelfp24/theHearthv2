@@ -178,9 +178,8 @@ class ProductDAO
         $con->close();
     }
 
-    //funcion para borrar un producto según si ID
-    public static function destroy($id)
-    {
+    //funcion para borrar un producto según su ID
+    public static function destroy($id){
         $con = DataBase::connect();
         $stmt = $con->prepare("DELETE FROM products WHERE id = ?");
         $stmt->bind_param("i", $id);
@@ -189,4 +188,16 @@ class ProductDAO
         $stmt->close();
         $con->close();
     }
+
+    //cambiamos el estado de un producto de active true(1) a false(0) en la base de datos ya que realmente no los borraremos
+    public static function toggleActive($id){
+        $con = DataBase::connect();
+        //IF(active = 1, 0, 1) significa IF active = 1, pasa a ser 0, sino, pasa a ser 1
+        $stmt = $con->prepare("UPDATE products SET active = IF(active = 1, 0, 1) WHERE id = ?");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+
+        $stmt->close();
+        $con->close();
+}
 }
