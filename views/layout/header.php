@@ -80,13 +80,14 @@ $userNavUrl para usarla abajo -->
         </svg>
       </a>
       <!-- Bolsa de la Compra -->
-      <a href="#" class="nav-icon-link position-relative" onclick="return checkAuthAndRedirect();">
+      <a href="<?= BASE_URL ?>index.php?controller=Cart" class="nav-icon-link position-relative" onclick="return checkAuthAndRedirect();">
         <svg class="custom-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
           <path fill-rule="evenodd" d="M12 11v1H8v13h16V12h-4v-1a4 4 0 0 0-8 0Zm4-2a2 2 0 0 0-2 2v5h-2v-2h-2v9h12v-9h-2v2h-2v-2h-2v-2h2v-1a2 2 0 0 0-2-2Z" clip-rule="evenodd"></path>
         </svg>
 
         <span id="cart-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
-          0        </span>
+          <?= isset($_SESSION['cart']) && is_array($_SESSION['cart']) ? count($_SESSION['cart']) : 0 ?>
+        </span>
       </a>
       <!-- User -->
       <?php
