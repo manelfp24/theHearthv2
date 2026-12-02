@@ -28,7 +28,7 @@ class ProductDAO
             // Evaluamos el la categoría para instanciar la clase hija correspondiente
             $categoryType = strtolower($row['product_type']);
             $className = in_array($categoryType, ['beverages', 'wines', 'spirits']) ? 'Drink' : 'Food';
-            
+
             //creamos un objeto del tipo Drink/Food según $className
             $product = new $className();
             //le metemos estas propiedades al objeto que acabamos de crear con los setters
@@ -93,7 +93,7 @@ class ProductDAO
             // Evaluamos el la categoría para instanciar la clase hija correspondiente
             $categoryType = strtolower($row['product_type']);
             $className = in_array($categoryType, ['beverages', 'wines', 'spirits']) ? 'Drink' : 'Food';
-            
+
             //creamos un objeto del tipo Drink/Food según $className
             $product = new $className();
             //le metemos estas propiedades al objeto que acabamos de crear con los setters
@@ -119,7 +119,8 @@ class ProductDAO
     }
 
     //función para conseguir un producto específico según su ID
-    public static function getById($id){
+    public static function getById($id)
+    {
         $con = DataBase::connect();
         //buscamos lo mismo que antes pero en el where buscamos el ID del producto que queremos
         $stmt = $con->prepare("
@@ -179,7 +180,8 @@ class ProductDAO
     }
 
     //funcion para borrar un producto según su ID
-    public static function destroy($id){
+    public static function destroy($id)
+    {
         $con = DataBase::connect();
         $stmt = $con->prepare("DELETE FROM products WHERE id = ?");
         $stmt->bind_param("i", $id);
@@ -190,7 +192,9 @@ class ProductDAO
     }
 
     //cambiamos el estado de un producto de active true(1) a false(0) en la base de datos ya que realmente no los borraremos
-    public static function toggleActive($id){
+    public static function toggleActive($id)
+    {
+
         $con = DataBase::connect();
         //IF(active = 1, 0, 1) significa IF active = 1, pasa a ser 0, sino, pasa a ser 1
         $stmt = $con->prepare("UPDATE products SET active = IF(active = 1, 0, 1) WHERE id = ?");
@@ -199,5 +203,44 @@ class ProductDAO
 
         $stmt->close();
         $con->close();
-}
+    }
+
+    // funcion para obtener los ingredientes activos asociados a un producto concreto
+    public static function getIngredientsByProductId(int $productId): array{
+
+        // abrimos la conexión a la base de datos
+        $db = DataBase::connect();
+
+        // consulta sql de los ingredientes relacionados con el producto en product_ingredient
+        //y filtramos solo los ingredientes activos (ordenamos primero los incluidos)
+        $sql = "SELECT i.id, i.name, i.extra_price, pi.included
+            FROM product_ingredient pi
+            INNER JOIN ingredients i ON pi.ingredient_id = i.id
+            WHERE pi.product_id = ? AND i.active = 1
+            ORDER BY pi.included DESC, i.name ASC";
+
+        //preparmos la consulta y vinculamos $productId como entero ("i")
+        $stmt = $db->prepare($sql);
+        $stmt->bind_param("i", $productId);
+
+        //ejecutamos consulta y obtenemos los resultados
+        $stmt->execute();
+        $result = $stmt->get_result();
+
+        // iniciamos el array donde guardaremos los ingredientes ya formateados
+        $ingredients = [];
+        // bucle para recorrer cada fila devuelta por la consulta y ponemos los tipos de dato
+        while ($row = $result->fetch_assoc()) {
+            $ingredients[] = [
+                'id'          => (int) $row['id'],
+                'name'        => (string) $row['name'],
+                'extra_price' => round((float) $row['extra_price'], 2),
+                'included'    => (int) $row['included'] === 1,
+            ];
+        }
+
+        // cerramos la sentencia preparda y devolvemos el array de ingredientes
+        $stmt->close();
+        return $ingredients;
+    }
 }

@@ -104,7 +104,7 @@
 
             <div class="d-flex justify-content-between copyright-row">
                 <span class="savour-text">PLEASE SAVOUR THE HEARTH RESPONSIBLY</span>
-                <span class="copyright-text">© 2025 THE HEARTH DISTILLERY & RESTAURANT LTD, THE HEARTH</span>
+                <span class="copyright-text">© 2026 THE HEARTH DISTILLERY & RESTAURANT LTD, THE HEARTH</span>
             </div>
 
         </div>

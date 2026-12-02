@@ -276,7 +276,9 @@ class CartController
                     }
 
                     foreach ($ingredientsByAction[$action] as $ing) {
-                        $ingId      = (isset($ing['id']) && ctype_digit((string) $ing['id'])) ? (int) $ing['id'] : 0;
+                        $ingId = (isset($ing['id']) && ctype_digit((string) $ing['id']) && (int) $ing['id'] > 0)
+                            ? (int) $ing['id']
+                            : null;
                         $ingName    = (string) ($ing['name'] ?? '');
                         $rawExtra   = (float) ($ing['extra_price'] ?? 0.00); //convierte el precio extra a float
                         $extraPrice = ($action === 'added') ? round($rawExtra, 2) : 0.00; //si la action == added, lo cuenta, sino = 0
@@ -320,9 +322,202 @@ class CartController
     }
 
     //muestra la vitsa de success.php
-    public function success(){
+    public function success()
+    {
 
         $view = 'views/cart/success.php';
         require_once 'views/main.php';
+    }
+
+    // función para abrir la vista para editar/personalizar los ingredientes de un producto (desde la carta o desde el carrito)
+    public function customize(){
+
+        // recogemos el ID de un ítem ya existente en el carrito
+        $itemId    = trim((string) ($_REQUEST['item_id'] ?? ''));
+        // Recogemos el ID de producto, si no es numérico válido, le ponemos 0
+        $productId = (isset($_REQUEST['product_id']) && ctype_digit((string) $_REQUEST['product_id']))
+            ? (int) $_REQUEST['product_id']
+            : 0;
+        // indicamos donde volvemos después guardar/cancelar la edición de un producto ('cart' o 'menu')
+        $returnTo  = ($_REQUEST['return_to'] ?? '') === 'cart' ? 'cart' : 'menu';
+
+        // OPCIÓN 1: Venimos desde el carrito a editar una unidad existente
+        //si itedId ya existe
+        if ($itemId !== '' && isset($_SESSION['cart'][$itemId])) {
+            // Recuperamos los datos actuales de esa unidad concreta del carrito
+            $cartItem  = $_SESSION['cart'][$itemId];
+            // obtenemos el ID del producto para consultar luego sus ingredientes disponibles
+            $productId = (int) ($cartItem['product_id'] ?? 0);
+            // Marcamos que al terminar debe volver a la vista del carrito
+            $returnTo  = 'cart';
+        } else {
+            // OPCIÓN 2: Venimos desde la carta con "Custom Order"
+
+            //si el productid es 0 por algun error devolvemos a la carta
+            if ($productId <= 0) {
+                header('Location: ' . BASE_URL . 'index.php?controller=Product');
+                exit;
+            }
+
+            //Comprobamos que el producto exista en BBDD y esté activo antes de permitir personalizarlo
+            $product = ProductDAO::getById($productId);
+            if ($product === null || (int) $product->getActive() !== 1) {
+                header('Location: ' . BASE_URL . 'index.php?controller=Product');
+                exit;
+            }
+
+            // obtenemos el precio base y generamos un ID único para esta unidad individual en el carrito
+            $basePrice = (float) $product->getBasePrice();
+            $itemId    = uniqid('cart_', true);
+
+            // Preparamos los ingredientes incluidos por defecto según la tabla product_ingredient
+            $defaultIncluded = [];
+            foreach (ProductDAO::getIngredientsByProductId($productId) as $ing) {
+                if ($ing['included']) {
+                    $defaultIncluded[] = [
+                        'id'          => $ing['id'],
+                        'name'        => $ing['name'],
+                        'extra_price' => 0.00,
+                    ];
+                }
+            }
+            
+            // creamos la unidad en $_SESSION['cart'] para poder editarla y guardarla en saveCustom()
+            $_SESSION['cart'][$itemId] = [
+                'item_id'      => $itemId,
+                'product_id'   => (int) $product->getProductId(),
+                'name'         => $product->getName(),
+                'description'  => $product->getDescription(),
+                'image'        => $product->getImage(),
+                'category_id'  => (int) $product->getCategoryId(),
+                'product_type' => $product->getProductType(),
+                'base_price'   => $basePrice,
+                'extras_total' => 0.0,
+                'unit_price'   => $basePrice,
+                'ingredients'  => [
+                    'included' => $defaultIncluded,
+                    'added'    => [],
+                    'removed'  => [],
+                ],
+            ];
+
+            // guardamos referencia del ítem y marcamos que al terminar debe llevarnos a la carta
+            $cartItem = $_SESSION['cart'][$itemId];
+            $returnTo = 'menu';
+        }
+
+        // Consultamos todos los ingredientes asociados a este producto (incluidos por defecto y extras)
+        $productIngredient = ProductDAO::getIngredientsByProductId($productId);
+
+        // cogemos los ingredientes ya guardados en la unidad para reflejar su estado actual en la vista
+        $currentIng = $cartItem['ingredients'] ?? ['included' => [], 'added' => [], 'removed' => []];
+
+        // sacamos solo los IDs de added y removed para saber que checkboxes marcar o desmarcar
+        $removedIds = array_map(fn($x) => (int) ($x['id'] ?? 0), $currentIng['removed'] ?? []);
+        $addedIds   = array_map(fn($x) => (int) ($x['id'] ?? 0), $currentIng['added'] ?? []);
+
+        // cargamos la vista de personalización
+        $view = 'views/cart/customize.php';
+        require_once 'views/main.php';
+    }
+
+    // función para guardar la personalización de ingredientes y 
+    //luego redirige a la carta o al carrito según el origen
+    public function saveCustom(){
+
+        // solo aceptamos envios por POST para guardar cambios en la sesión
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . 'index.php?controller=Product');
+            exit;
+        }
+
+        //recogemos el ID de la unidad en el carrito y el destino de vuelta ('cart' o 'menu')
+        $itemId   = trim((string) ($_POST['item_id'] ?? ''));
+        $returnTo = ($_POST['return_to'] ?? 'menu') === 'cart' ? 'cart' : 'menu';
+
+        // Si no hay item_id válido o la unidad ya no existe en el carrito, redirigimos de forma segura
+        if ($itemId === '' || !isset($_SESSION['cart'][$itemId])) {
+            $fallback = $returnTo === 'cart'
+                ? BASE_URL . 'index.php?controller=Cart'
+                : BASE_URL . 'index.php?controller=Product';
+            header('Location: ' . $fallback);
+            exit;
+        }
+
+        // guardamos los datos actuales de la unidad y el ID del producto al que pertenece
+        $cartItem  = $_SESSION['cart'][$itemId];
+        $productId = (int) ($cartItem['product_id'] ?? 0);
+
+        // miramos los ingredientes en la bbdd para validar los IDs, nombres y precios extra
+        $productIngredient   = ProductDAO::getIngredientsByProductId($productId);
+
+        //convertimos a numero los IDs de ingredientes incluidos que siguen marcados y los extras marcados
+        $keptIncludedIds = array_map('intval', $_POST['included_ids'] ?? []);
+        $addedExtraIds   = array_map('intval', $_POST['added_ids'] ?? []);
+
+        //iniciamos las listas finales de ingredientes y el acumulado del coste de extras
+        $includedList = [];
+        $removedList  = [];
+        $addedList    = [];
+        $extrasTotal  = 0.0;
+
+        //recorremos el catálogo oficial del producto para clasificar cada ingrediente según lo elegido
+        foreach ($productIngredient as $ing) {
+            $ingId    = (int) $ing['id'];
+            $ingName  = (string) $ing['name'];
+            $ingExtra = round((float) $ing['extra_price'], 2);
+
+            if ($ing['included']) {
+                //ingrediente base del plato -> si está marcado se queda en included, si se desmarca pasa a removed
+                if (in_array($ingId, $keptIncludedIds, true)) {
+                    $includedList[] = [
+                        'id'          => $ingId,
+                        'name'        => $ingName,
+                        'extra_price' => 0.00,
+                    ];
+                } else {
+                    $removedList[] = [
+                        'id'          => $ingId,
+                        'name'        => $ingName,
+                        'extra_price' => 0.00,
+                    ];
+                }
+            } else {
+                //ingrediente extra -> si se marcó, se añade a added y se suma su precio extra al acumulado
+                if (in_array($ingId, $addedExtraIds, true)) {
+                    $addedList[] = [
+                        'id'          => $ingId,
+                        'name'        => $ingName,
+                        'extra_price' => $ingExtra,
+                    ];
+                    $extrasTotal += $ingExtra;
+                }
+            }
+        }
+
+        ///redondeamos el total de extras y recuperamos el precio base de la unidad
+        $extrasTotal = round($extrasTotal, 2);
+        $basePrice   = round((float) ($cartItem['base_price'] ?? 0), 2);
+
+        //nos guardamos la configuración final de ingredientes y recalculamos precios de la unidad
+        $_SESSION['cart'][$itemId]['ingredients'] = [
+            'included' => $includedList,
+            'added'    => $addedList,
+            'removed'  => $removedList,
+        ];
+        $_SESSION['cart'][$itemId]['extras_total'] = $extrasTotal;
+        $_SESSION['cart'][$itemId]['unit_price']   = round($basePrice + $extrasTotal, 2);
+
+        //una vez añadido redirigimos al carrito o a la carta según desde donde habíamos
+        //accedido a la personalización del producto
+        if ($returnTo === 'cart') {
+            header('Location: ' . BASE_URL . 'index.php?controller=Cart');
+        } else {
+            $section = trim((string) ($cartItem['product_type'] ?? ''));
+            $allowedSections = ['Meats', 'Seafood', 'Sides', 'Beverages', 'Wines', 'Spirits', 'Desserts'];
+            $anchor = in_array($section, $allowedSections, true) ? '#section-' . $section : '';
+            header('Location: ' . BASE_URL . 'index.php?controller=Product' . $anchor);
+        }
+        exit;
     }
 }

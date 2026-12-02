@@ -144,6 +144,11 @@ else:
                                     <button class="qty-btn" onclick="updateQty(<?= $prodId ?>, 1)">+</button>
                                 </div>
 
+                                <a href="<?= BASE_URL ?>index.php?controller=Cart&action=customize&product_id=<?= $prodId ?>&return_to=menu"
+                                    class="btn-custom-order text-decoration-none">
+                                    Custom Order
+                                </a>
+
                                 <button class="btn btn-sm btn-hearth-add"
                                     onclick="if(typeof checkAuthAndRedirect === 'function' ? checkAuthAndRedirect() : true) { addToCart(<?= $prodId ?>); }">
                                     ADD

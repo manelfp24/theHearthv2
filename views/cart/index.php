@@ -1,12 +1,14 @@
 <div class="container py-5 cart-container">
 
-    <?php // cabecera de la página del carrito ?>
+    <?php // cabecera de la página del carrito 
+    ?>
     <div class="text-center mb-5">
         <h1 class="section-main-title">Your Selection</h1>
         <p class="section-description mx-auto">Review your chosen dishes before sending them to the kitchen.</p>
     </div>
 
-    <?php // si el carrito está vacío mostramos mensaje, si no, la tabla ?>
+    <?php // si el carrito está vacío mostramos mensaje, si no, la tabla 
+    ?>
     <?php if (empty($cartItems)): ?>
 
         <div class="text-center py-5">
@@ -48,6 +50,35 @@
                                     <td>
                                         <h5 class="cart-product-title"><?= $name ?></h5>
                                         <small class="cart-product-desc"><?= $desc ?></small>
+                                        <?php
+                                        $ingData = $item['ingredients'] ?? [];
+                                        $added   = $ingData['added'] ?? [];
+                                        $removed = $ingData['removed'] ?? [];
+                                        ?>
+
+                                        <?php if (!empty($added) || !empty($removed)): ?>
+                                            <div class="mt-2 small">
+                                                <?php foreach ($added as $extra):
+                                                    $extName  = htmlspecialchars((string) ($extra['name'] ?? ''), ENT_QUOTES, 'UTF-8');
+                                                    $extPrice = (float) ($extra['extra_price'] ?? 0);
+                                                ?>
+                                                    <div class="text-success">
+                                                        + <?= $extName ?>
+                                                        <?php if ($extPrice > 0): ?>
+                                                            (<span class="product-price" data-usd="<?= $extPrice ?>">+$<?= number_format($extPrice, 2) ?></span>)
+                                                        <?php endif; ?>
+                                                    </div>
+                                                <?php endforeach; ?>
+
+                                                <?php foreach ($removed as $rem):
+                                                    $remName = htmlspecialchars((string) ($rem['name'] ?? ''), ENT_QUOTES, 'UTF-8');
+                                                ?>
+                                                    <div class="text-danger text-decoration-line-through">
+                                                        No <?= $remName ?>
+                                                    </div>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        <?php endif; ?>
                                     </td>
 
                                     <td class="text-center fw-bold product-price" data-usd="<?= $unitPrice ?>">
@@ -55,12 +86,17 @@
                                     </td>
 
                                     <td class="text-end">
-                                        <form action="index.php?controller=Cart&action=remove" method="POST" class="d-inline">
-                                            <input type="hidden" name="item_id" value="<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>">
-                                            <button type="submit" class="btn btn-sm btn-link text-danger text-decoration-none">
-                                                REMOVE
-                                            </button>
-                                        </form>
+                                        <div class="d-inline-flex align-items-center gap-2">
+                                            <a href="<?= BASE_URL ?>index.php?controller=Cart&action=customize&item_id=<?= urlencode($id) ?>&return_to=cart"
+                                                class="btn-custom-order text-decoration-none">
+                                                Custom Order
+                                            </a>
+                                            <form action="index.php?controller=Cart&action=remove" method="POST" class="d-inline">
+                                                <input type="hidden" name="item_id" value="<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>">
+                                                <button type="submit" class="btn btn-sm btn-link text-danger text-decoration-none">
+                                                    REMOVE
+                                                </button>
+                                            </form>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -70,7 +106,8 @@
             </div>
         </div>
 
-        <?php // desglose de subtotal, sales tax y total final ?>
+        <?php // desglose de subtotal, sales tax y total final 
+        ?>
         <div class="row justify-content-center mt-5 mb-5">
             <div class="col-lg-10">
                 <div class="d-flex flex-column flex-md-row justify-content-end align-items-center gap-4">
@@ -91,7 +128,8 @@
                         </span>
                     </div>
 
-                    <?php // botón para proceder al checkout ?>
+                    <?php // botón para proceder al checkout 
+                    ?>
                     <a href="index.php?controller=Cart&action=checkout" class="btn-hearth-add btn-checkout-custom text-decoration-none px-5 py-3">
                         Proceed to Checkout
                     </a>
