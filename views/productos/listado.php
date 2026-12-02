@@ -55,11 +55,10 @@ if (isset($allProducts) && is_array($allProducts)) {
             <?php foreach ($display_titles as $db_type => $title):
                 if (isset($category_images[$db_type])):
                     $img_path = BASE_URL . $category_images[$db_type];
-                    $custom_style = ($db_type === 'Seafood') ? 'padding: 15px;' : '';
                     ?>
                     <a href="#section-<?= $db_type ?>" class="cat-nav-item text-decoration-none text-center">
                         <div class="cat-thumb mb-3">
-                            <img src="<?= $img_path ?>" alt="<?= $title ?>" style="<?= $custom_style ?>">
+                            <img src="<?= $img_path ?>" alt="<?= $title ?>">
                         </div>
                         <span class="cat-title"><?= $title ?></span>
                     </a>
@@ -68,6 +67,7 @@ if (isset($allProducts) && is_array($allProducts)) {
         </div>
     </div>
 </section>
+
 
 <?php
 // Filtramos para mostrar solo las secciones que realmente contienen productos
@@ -143,6 +143,11 @@ else:
                                     <span class="qty-display" id="qty-<?= $prodId ?>">0</span>
                                     <button class="qty-btn" onclick="updateQty(<?= $prodId ?>, 1)">+</button>
                                 </div>
+
+                                <a href="<?= BASE_URL ?>index.php?controller=Cart&action=customize&product_id=<?= $prodId ?>&return_to=menu"
+                                    class="btn-custom-order text-decoration-none">
+                                    Custom Order
+                                </a>
 
                                 <button class="btn btn-sm btn-hearth-add"
                                     onclick="if(typeof checkAuthAndRedirect === 'function' ? checkAuthAndRedirect() : true) { addToCart(<?= $prodId ?>); }">

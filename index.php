@@ -1,4 +1,3 @@
-<!-- CÓDIGO DE EJEMPLO EN EL PROYECTO BASE -->
 <?php
 // Iniciamos sesión para todo el flujo de la aplicación web (mantenemos la sesión del usuario activa,
 //nos ayuda a gestionar el carrito de compras guardandolo en la sesion, nos permite comprobar el acceso
@@ -8,6 +7,14 @@ session_start();
 // Incluimos los parámetros globales y la configuración de la base de datos si es necesario
 include_once("config/parameters.php");
 include_once("config/dataBase.php");
+include_once("models/User.php");
+include_once("models/UserDAO.php");
+
+// API = cuando recibamos por el get un action = action trabajaremos con datos tipo json
+if (isset ($_GET["action"]) && $_GET["action"] == "api") {
+    header("Acces-Control-Allow-Origin: *");
+    header("Content-Type: application/json; charset=utf-8");
+}
 
 //función para gestionar errores
 function showError($code, $message)

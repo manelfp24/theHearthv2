@@ -1637,3 +1637,23 @@ footer {
     font-size: 0.8em;
     opacity: 0.5;
 }
+
+.btn-custom-order {
+    display: inline-block;
+    font-family: 'Libre Baskerville', serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--hearth-black);
+    background-color: var(--hearth-beige);
+    border: 1px solid var(--hearth-black);
+    padding: 6px 14px;
+    border-radius: 50px 25px 50px 50px;
+    transition: all 0.25s ease;
+    white-space: nowrap;
+}
+
+.btn-custom-order:hover {
+    background-color: var(--hearth-black);
+    color: var(--hearth-white);
+}

@@ -1,12 +1,9 @@
--- Script SQL completo y depurado
-
-
 -- phpMyAdmin SQL Dump
 -- version 5.2.1
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 02-11-2026 a las 17:41:38
+-- Tiempo de generación: 30-11-2026 a las 15:18:25
 -- Versión del servidor: 10.4.32-MariaDB
 -- Versión de PHP: 8.2.12
 
@@ -516,6 +513,7 @@ INSERT INTO `product_ingredient` (`product_id`, `ingredient_id`, `amount`, `incl
 CREATE TABLE `users` (
   `id` int(11) NOT NULL,
   `name` varchar(100) NOT NULL,
+  `last_name` varchar(100) NOT NULL,
   `email` varchar(150) NOT NULL,
   `password` varchar(255) NOT NULL,
   `phone` varchar(20) DEFAULT NULL,
@@ -529,9 +527,10 @@ CREATE TABLE `users` (
 -- Volcado de datos para la tabla `users`
 --
 
-INSERT INTO `users` (`id`, `name`, `email`, `password`, `phone`, `address`, `date_of_birth`, `rol`, `registration_date`) VALUES
-(1, 'Manel Customer', 'manelcustomer@gmail.com', '1234', '611223344', 'Calle Mayor 123, Barcelona', '1998-04-12', 'user', '2026-10-23 18:00:44'),
-(2, 'Manel Admin', 'maneladmin@gmail.com', '1234', '622334455', 'Avenida Principal 45, Barcelona', '1985-09-23', 'admin', '2026-10-23 18:00:44');
+INSERT INTO `users` (`id`, `name`, `last_name`, `email`, `password`, `phone`, `address`, `date_of_birth`, `rol`, `registration_date`) VALUES
+(1, 'Manel', 'Customer', 'manelcustomer@gmail.com', '$2y$10$Kr2ElP.lWf4VgJeC.7LvXOS0yn7qQv7vNPzxWs2F8TzSi8tgLlIRa', '611223344', 'Calle Mayor 123, Barcelona', '1998-04-12', 'user', '2026-10-23 18:00:44'),
+(2, 'Manel', 'Admin', 'maneladmin@gmail.com', '$2y$10$Kr2ElP.lWf4VgJeC.7LvXOS0yn7qQv7vNPzxWs2F8TzSi8tgLlIRa', '622334455', 'Avenida Principal 45, Barcelona', '1985-09-23', 'admin', '2026-10-23 18:00:44'),
+(3, 'Manel', 'Prueba', 'manelprueba@gmail.com', '$2y$10$Kr2ElP.lWf4VgJeC.7LvXOS0yn7qQv7vNPzxWs2F8TzSi8tgLlIRa', '123456789', 'Calle de las Pruebas nº3, 12345, Molins de Rei, Barcelona', '1998-06-03', 'user', '2026-11-30 14:57:12');
 
 --
 -- Índices para tablas volcadas
@@ -659,7 +658,7 @@ ALTER TABLE `products`
 -- AUTO_INCREMENT de la tabla `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- Restricciones para tablas volcadas
