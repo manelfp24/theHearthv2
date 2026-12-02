@@ -407,7 +407,7 @@ class CartController
         }
 
         // Consultamos todos los ingredientes asociados a este producto (incluidos por defecto y extras)
-        $productIngredient = ProductDAO::getIngredientsByProductId($productId);
+        $productIngredients = ProductDAO::getIngredientsByProductId($productId);
 
         // cogemos los ingredientes ya guardados en la unidad para reflejar su estado actual en la vista
         $currentIng = $cartItem['ingredients'] ?? ['included' => [], 'added' => [], 'removed' => []];
