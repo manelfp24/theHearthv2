@@ -2,17 +2,19 @@
 // DAO para gestionar las consultas de usuarios en la BBDD con MySQLi
 
 class UserDAO
-{   
+{
     //creamos una variable para luego guardar la conexión con la bbdd en __construct() y no repetir la conexión
     private $db;
 
-    public function __construct(){
+    public function __construct()
+    {
 
         $this->db = Database::connect();
     }
 
     // buscamos un usuario por email (debe ser string) y devuelve un objeto User o null
-    public function findByEmail(string $email): ?User {
+    public function findByEmail(string $email): ?User
+    {
         //hacemos la consulta de los datos de usuario por email
         $sql = "SELECT id, name, last_name, email, password, phone, address, date_of_birth, rol, registration_date
                 FROM users
@@ -45,7 +47,8 @@ class UserDAO
     }
 
     // buscamos un usuario por id y devuelve un objeto User o null
-    public function findById(int $id): ?User {
+    public function findById(int $id): ?User
+    {
 
         //hacemos la consulta de los datos de usuario por ID
         $sql = "SELECT id, name, last_name, email, password, phone, address, date_of_birth, rol, registration_date
@@ -79,7 +82,8 @@ class UserDAO
     }
 
     // insertamos un nuevo usuario."bool" indica que esperamos un true o false en base a si ha funcionado o no la funcion
-    public function create(User $user): bool {
+    public function create(User $user): bool
+    {
         //añadimos un User a la bbdd
         $sql = "INSERT INTO users (name, last_name, email, password, phone, address, date_of_birth, rol)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
@@ -124,9 +128,10 @@ class UserDAO
     }
 
     // convertimos la fila asociativa de la BBDD que nos ha devuelto la consulta sql en una instancia de User
-    private function buildUser(array $row): User {
+    private function buildUser(array $row): User
+    {
 
-    //creamos una instancia de User y la rellenamos con los datos del array asociativo $row
+        //creamos una instancia de User y la rellenamos con los datos del array asociativo $row
         $user = new User();
         $user->setId((int) $row['id']); //nos aseguramos de que el ID se guarde como numero entero con (int $row['id'])
         $user->setName($row['name']);
@@ -141,5 +146,71 @@ class UserDAO
 
         //devolvemos el objeto User
         return $user;
+    }
+
+    // funcion prara actualizar los datos del usuario en la bbdd. 
+    //si $updatePassword es true, también actualizamos la contraseña
+    public function update(User $user, bool $updatePassword = false): bool
+    {
+        $id          = (int) $user->getId();
+        $name        = $user->getName();
+        $lastName    = $user->getLastName();
+        $email       = $user->getEmail();
+        $phone       = $user->getPhone();
+        $address     = $user->getAddress();
+        $dateOfBirth = $user->getDateOfBirth();
+
+        if ($updatePassword) {
+            // consulta SQL incluyendo la nueva contraseña ya hasheada
+            $sql = "UPDATE users
+                    SET name = ?, last_name = ?, email = ?, password = ?, phone = ?, address = ?, date_of_birth = ?
+                    WHERE id = ?";
+            $stmt = $this->db->prepare($sql);
+            // si prepare() da algún tipo de error devolvemos false
+            if (!$stmt) {
+                return false;
+            }
+
+            $password = $user->getPassword();
+            // pasamos los 7 campos como string y el ID final como entero ("i")
+            $stmt->bind_param(
+                "sssssssi",
+                $name,
+                $lastName,
+                $email,
+                $password,
+                $phone,
+                $address,
+                $dateOfBirth,
+                $id
+            );
+        } else {
+            // consulta SQL manteniendo intacta la contraseña actual en la bbdd
+            $sql = "UPDATE users
+                    SET name = ?, last_name = ?, email = ?, phone = ?, address = ?, date_of_birth = ?
+                    WHERE id = ?";
+            $stmt = $this->db->prepare($sql);
+            // si prepare() da algún tipo de error devolvemos false
+            if (!$stmt) {
+                return false;
+            }
+
+            // pasamos los 6 campos como string y el ID final como entero ("i")
+            $stmt->bind_param(
+                "ssssssi",
+                $name,
+                $lastName,
+                $email,
+                $phone,
+                $address,
+                $dateOfBirth,
+                $id
+            );
+        }
+
+        // ejecutamos la actualización y guardamos true o false en $ok
+        $ok = $stmt->execute();
+        $stmt->close(); // cerramos la consulta
+        return $ok; // devolvemos true o false según si ha funcionado
     }
 }

@@ -1,5 +1,5 @@
 <?php
-include_once("config/DataBase.php");
+include_once("config/dataBase.php");
 include_once("models/Product.php");
 include_once("models/Food.php");
 include_once("models/Drink.php");

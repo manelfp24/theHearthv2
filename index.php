@@ -9,6 +9,8 @@ include_once("config/parameters.php");
 include_once("config/dataBase.php");
 include_once("models/User.php");
 include_once("models/UserDAO.php");
+include_once("models/Order.php");
+include_once("models/OrderDAO.php");
 
 // API = cuando recibamos por el get un action = action trabajaremos con datos tipo json
 if (isset ($_GET["action"]) && $_GET["action"] == "api") {

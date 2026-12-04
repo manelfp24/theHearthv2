@@ -46,7 +46,7 @@ $userNavUrl para usarla abajo -->
         <i class="bi bi-list fs-3 me-2"></i> <span class="d-none d-md-inline">EXPERIENCE</span> 
       </a>
       <ul class="dropdown-menu">
-        <?php if (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'admin'): ?>
+        <?php if (isset($_SESSION['user_rol']) && $_SESSION['user_rol'] === 'admin'): ?>
           <li><a class="dropdown-item fw-bold" href="index.php?controller=Admin&action=dashboard">DASHBOARD</a></li>
           <li><hr class="dropdown-divider"></li>
         <?php endif; ?>
