@@ -266,7 +266,12 @@ $statusBadgeMap = [
                                 </li>
                             <?php endforeach; ?>
                         </ul>
-
+                        
+                        <?php
+                        // Calculamos el impuesto guardado en el pedido como diferencia entre total y (subtotal - descuento)
+                        $lastOrderNet = max(0.0, (float) $lastOrder->getSubtotal() - (float) $lastOrder->getDiscount());
+                        $lastOrderTax = round(max(0.0, (float) $lastOrder->getTotal() - $lastOrderNet), 2);
+                        ?>
                         <?php // Resumen económico del último pedido (subtotal, descuento si existe y total) ?>
                         <div class="bg-light rounded p-3">
                             <div class="d-flex justify-content-between small text-muted mb-1">
@@ -284,6 +289,13 @@ $statusBadgeMap = [
                                     </span>
                                 </div>
                             <?php endif; ?>
+
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>Sales Tax</span>
+                                <span class="product-price" data-usd="<?= $lastOrderTax ?>">
+                                    $<?= number_format($lastOrderTax, 2) ?>
+                                </span>
+                            </div>
 
                             <hr class="my-2">
                             <div class="d-flex justify-content-between fw-bold fs-5">
@@ -380,7 +392,12 @@ $statusBadgeMap = [
                                             </li>
                                         <?php endforeach; ?>
                                     </ul>
-
+                                    
+                                    <?php
+                                    // Calculamos el impuesto histórico de este pedido para cuadrar subtotal - descuento + tax = total
+                                    $pastOrderNet = max(0.0, (float) $pastOrder->getSubtotal() - (float) $pastOrder->getDiscount());
+                                    $pastOrderTax = round(max(0.0, (float) $pastOrder->getTotal() - $pastOrderNet), 2);
+                                    ?>
                                     <div class="bg-light rounded p-2 px-3 small">
                                         <div class="d-flex justify-content-between text-muted">
                                             <span>Subtotal</span>
@@ -396,6 +413,12 @@ $statusBadgeMap = [
                                                 </span>
                                             </div>
                                         <?php endif; ?>
+                                        <div class="d-flex justify-content-between text-muted">
+                                            <span>Sales Tax</span>
+                                            <span class="product-price" data-usd="<?= $pastOrderTax ?>">
+                                                $<?= number_format($pastOrderTax, 2) ?>
+                                            </span>
+                                        </div>
                                         <div class="d-flex justify-content-between fw-bold mt-1 pt-1 border-top">
                                             <span>Total</span>
                                             <span class="product-price" data-usd="<?= (float) $pastOrder->getTotal() ?>">

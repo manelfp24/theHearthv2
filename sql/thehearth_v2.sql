@@ -123,7 +123,7 @@ CREATE TABLE `offers` (
 --
 
 INSERT INTO `offers` (`id`, `name`, `description`, `type`, `value`, `code`, `days_of_week`, `stackable`, `start_date`, `end_date`, `active`) VALUES
-(1, 'Tuesday Meat Special', '15% off on our finest Tomahawk Steak on Mondays and Tuesdays.', 'discount', 15.00, NULL, '1,2', 0, '2026-11-01 00:00:00', '2100-12-31 23:59:59', 1),
+(1, 'Tuesday Meat Special', '15% off on our finest Tomahawk Steak on Tuesdays.', 'discount', 15.00, NULL, '2', 0, '2026-11-01 00:00:00', '2100-12-31 23:59:59', 1),
 (2, 'Sweet Thursdays', 'Buy one dessert and get another one free every Thursday.', '2x1', 50.00, NULL, '4', 1, '2026-11-01 00:00:00', '2100-12-31 23:59:59', 1),
 (3, 'Ultimate Steak & Wine Experience', 'Tomahawk Steak paired with a selected bottle of wine for 135€.', 'combo', 135.00, NULL, '3,4,5,6,7', 1, '2026-11-01 00:00:00', '2100-12-31 23:59:59', 1),
 (4, 'General 10% Off', 'Get 10% off on your order using our special code.', 'code', 10.00, 'THEHEARTH10', '1,2,3,4,5,6,7', 0, '2026-01-01 00:00:00', '2100-12-31 23:59:59', 1);
