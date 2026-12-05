@@ -111,7 +111,8 @@ else:
                     // Como $item es un objeto (Food o Drink), usamos sus métodos getters
                     $prodId = $item->getProductId();
                     $prodName = $item->getName();
-                    $prodDesc = $item->getDescription();
+                    // Polimorfismo: $item ejecuta Food::getDetails() o Drink::getDetails() según su clase real
+                    $prodDetails = $item->getDetails();
                     $prodPrice = $item->getBasePrice();
                     $prodImg = $item->getImage(); // Ej: 'img/tomahawk.webp'
                 ?>
@@ -121,11 +122,18 @@ else:
                             <div class="menu-img-wrapper mb-3 product-image-wrapper">
                                 <img src="<?= BASE_URL . 'public/' . $prodImg ?>" alt="<?= htmlspecialchars($prodName) ?>">
 
-                                <button type="button" class="info-icon-btn" data-bs-toggle="tooltip" data-bs-placement="left"
-                                    data-bs-html="true"
-                                    title="<strong>Description:</strong><br><?= htmlspecialchars($prodDesc) ?>">
-                                    i
-                                </button>
+                                <?php // Tooltip puro HTML+CSS (sin atributo title nativo ni JS) con la info polimórfica de getDetails() ?>
+                                <div class="info-tooltip-wrap">
+                                    <button type="button" class="info-icon-btn" aria-label="Product details">
+                                        i
+                                    </button>
+                                    <div class="info-tooltip-box" role="tooltip">
+                                        <span class="info-tooltip-title">
+                                            <?= htmlspecialchars((string) $item->getProductType(), ENT_QUOTES, 'UTF-8') ?> · Details
+                                        </span>
+                                        <?= htmlspecialchars((string) $prodDetails, ENT_QUOTES, 'UTF-8') ?>
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="d-flex justify-content-between align-items-start mb-2">
