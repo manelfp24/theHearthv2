@@ -1,6 +1,5 @@
-<!-- Conexión a la base de datos -->
 <?php
-
+// Conexión a la base de datos
 class DataBase
 {
     private const DB_HOST = '127.0.0.1';

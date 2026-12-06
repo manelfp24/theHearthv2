@@ -1,4 +1,4 @@
- <?php
+<?php
 // Controlador para registro, login y perfil de usuario
 class UserController{
     

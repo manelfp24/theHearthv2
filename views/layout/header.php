@@ -47,7 +47,7 @@ $userNavUrl para usarla abajo -->
       </a>
       <ul class="dropdown-menu">
         <?php if (isset($_SESSION['user_rol']) && $_SESSION['user_rol'] === 'admin'): ?>
-          <li><a class="dropdown-item fw-bold" href="index.php?controller=Admin&action=dashboard">DASHBOARD</a></li>
+          <li><a class="dropdown-item fw-bold" href="index.php?controller=Admin">DASHBOARD</a></li>
           <li><hr class="dropdown-divider"></li>
         <?php endif; ?>
         <li><a class="dropdown-item" href="index.php?controller=Home">Home Page</a></li>

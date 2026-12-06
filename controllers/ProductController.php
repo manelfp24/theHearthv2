@@ -1,5 +1,5 @@
- <?php
- //Controlador para la gestión de carta y productos
+<?php
+//Controlador para la gestión de carta y productos
 
 include_once("models/ProductDAO.php");
 include_once("models/Food.php");

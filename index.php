@@ -14,23 +14,49 @@ include_once("models/OrderDAO.php");
 include_once("models/Offer.php");
 include_once("models/OfferDAO.php");
 
-// API = cuando recibamos por el get un action = action trabajaremos con datos tipo json
-if (isset ($_GET["action"]) && $_GET["action"] == "api") {
-    header("Acces-Control-Allow-Origin: *");
+// API = si la action empieza por "api" (ej: api, apiLogin, apiProducts...) respondemos en formato JSON
+//strpos() ["string position"] busca la action en "$_GET["action"]" (convertida en string por (string)
+// y busca que contenga "api" en la posición 0, sino aparece devuelve false.
+$isApiRequest = isset($_GET["action"]) && strpos((string) $_GET["action"], "api") === 0;
+if ($isApiRequest) {
+    header("Access-Control-Allow-Origin: *");
+    header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
+    header("Access-Control-Allow-Headers: Content-Type");
     header("Content-Type: application/json; charset=utf-8");
+
+    // Si el navegador envía una petición previa OPTIONS (preflight), respondemos 200 y salimos
+    if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
+        http_response_code(200);
+        exit;
+    }
 }
 
 //función para gestionar errores
 function showError($code, $message)
 {
-    http_response_code($code); // Establece el código de estado HTTP (ej: 404, 500)
-    // Variables auxiliares que podrían ser usadas por la vista de error ->
+    // Traemos $isApiRequest con "global" porque fue creada fuera de esta función    
+    global $isApiRequest;
+    http_response_code($code); // nos da el código de estado HTTP (ej: 404, 500)
+
+    // Si el fallo ocurre en una ruta de la API como action=api*, no podemos cargar views/error.php
+    // porque devolvería HTML y JavaScript fallaría al intentar hacer response.json()
+    // si devolvemos el error en JSON limpio evitamos ese fallo y el panel admin puede leer el mensaje
+    if (!empty($isApiRequest)) {
+        echo json_encode([
+            "ok"    => false,
+            "error" => $message,
+        ]);
+        exit;
+    }
+
+    // variables auxiliares que podrían ser usadas por la vista de error ->
     $errorCode = $code;
     $errorMessage = $message;
     $view = "views/error.php";
     include_once "views/main.php";
     exit;
 }
+
 
 // Si no se pasa un controlador por URL, redirigimos al controlador por defecto
 if (!isset($_GET['controller'])) {

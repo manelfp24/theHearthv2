@@ -127,6 +127,107 @@ class UserDAO
         return $ok; //devolvemos true o false si ha funcionado
     }
 
+    // Listamos todos los usuarios en formato array asociativo para el JSON del panel admin.
+    // Usamos LEFT JOIN con orders para incluir cuántos pedidos y cuánto ha gastado cada usuario (aunque tenga 0 pedidos)
+    public function getAllUsersJson(): array
+    {
+        $sql = "SELECT u.id, u.name, u.last_name, u.email, u.phone, u.address, u.date_of_birth, u.rol, u.registration_date,
+                       COUNT(o.id) AS order_count,
+                       COALESCE(SUM(o.total), 0) AS total_spent
+                FROM users u
+                LEFT JOIN orders o ON u.id = o.user_id
+                GROUP BY u.id, u.name, u.last_name, u.email, u.phone, u.address, u.date_of_birth, u.rol, u.registration_date
+                ORDER BY u.id ASC";
+
+        $stmt = $this->db->prepare($sql);
+        if (!$stmt) {
+            return [];
+        }
+
+        $stmt->execute();
+        $result = $stmt->get_result();
+
+        $users = [];
+        if ($result) {
+            while ($row = $result->fetch_assoc()) {
+                $users[] = [
+                    'id'                => (int) $row['id'],
+                    'name'              => (string) $row['name'],
+                    'last_name'         => (string) $row['last_name'],
+                    'email'             => (string) $row['email'],
+                    'phone'             => (string) ($row['phone'] ?? ''),
+                    'address'           => (string) ($row['address'] ?? ''),
+                    'date_of_birth'     => (string) ($row['date_of_birth'] ?? ''),
+                    'rol'               => (string) $row['rol'],
+                    'registration_date' => (string) $row['registration_date'],
+                    'order_count'       => (int) $row['order_count'],
+                    'total_spent'       => round((float) $row['total_spent'], 2),
+                ];
+            }
+        }
+
+        $stmt->close();
+        return $users;
+    }
+
+    // cambiamos el rol de un usuario desde el panel de administración
+    public function updateRole(int $userId, string $rol): bool
+    {
+        $sql  = "UPDATE users SET rol = ? WHERE id = ?";
+        $stmt = $this->db->prepare($sql);
+        if (!$stmt) {
+            return false;
+        }
+
+        $stmt->bind_param("si", $rol, $userId);
+        $ok = $stmt->execute();
+        $stmt->close();
+
+        return $ok;
+    }
+
+    // como getAllUsersJson()  pero obteneos un único usuario
+    public function getUserByIdJson(int $userId): ?array
+    {
+        $sql = "SELECT u.id, u.name, u.last_name, u.email, u.phone, u.address, u.date_of_birth, u.rol, u.registration_date,
+                       COUNT(o.id) AS order_count,
+                       COALESCE(SUM(o.total), 0) AS total_spent
+                FROM users u
+                LEFT JOIN orders o ON u.id = o.user_id
+                WHERE u.id = ?
+                GROUP BY u.id, u.name, u.last_name, u.email, u.phone, u.address, u.date_of_birth, u.rol, u.registration_date
+                LIMIT 1";
+
+        $stmt = $this->db->prepare($sql);
+        if (!$stmt) {
+            return null;
+        }
+
+        $stmt->bind_param("i", $userId);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $row    = $result ? $result->fetch_assoc() : null;
+        $stmt->close();
+
+        if (!$row) {
+            return null;
+        }
+
+        return [
+            'id'                => (int) $row['id'],
+            'name'              => (string) $row['name'],
+            'last_name'         => (string) $row['last_name'],
+            'email'             => (string) $row['email'],
+            'phone'             => (string) ($row['phone'] ?? ''),
+            'address'           => (string) ($row['address'] ?? ''),
+            'date_of_birth'     => (string) ($row['date_of_birth'] ?? ''),
+            'rol'               => (string) $row['rol'],
+            'registration_date' => (string) $row['registration_date'],
+            'order_count'       => (int) $row['order_count'],
+            'total_spent'       => round((float) $row['total_spent'], 2),
+        ];
+    }
+
     // convertimos la fila asociativa de la BBDD que nos ha devuelto la consulta sql en una instancia de User
     private function buildUser(array $row): User
     {

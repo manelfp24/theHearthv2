@@ -1,5 +1,5 @@
-<!-- Controlador para la página principal / Home -->
- <?php
+<?php
+//Controlador para la página principal / Home 
 class HomeController
 {
     public function index()
