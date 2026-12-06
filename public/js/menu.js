@@ -11,7 +11,7 @@ function addToCart(productId) {
     const qtyEl = document.getElementById(`qty-${productId}`);
     const qty = qtyEl ? (parseInt(qtyEl.textContent, 10) || 0) : 1;
 
-    // Si el contador está en 0, añadimos 1 unidad por comodidad (o puedes avisar al usuario)
+    // Si el contador está en 0, añadimos 1 unidad por comodidad
     const finalQty = qty > 0 ? qty : 1;
 
     const baseUrl = window.BASE_URL || '';
@@ -34,3 +34,21 @@ function addToCart(productId) {
     document.body.appendChild(form);
     form.submit();
 }
+
+// Conectamos los botones '-', '+' y 'ADD' de la carta
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.qty-btn[data-product-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const productId = Number(btn.dataset.productId);
+            const delta = Number(btn.dataset.delta);
+            updateQty(productId, delta);
+        });
+    });
+
+    document.querySelectorAll('.btn-hearth-add[data-product-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const productId = Number(btn.dataset.productId);
+            addToCart(productId);
+        });
+    });
+});

@@ -1,4 +1,4 @@
- <?php
+<?php
 
 //  Modelo para gestionar usuarios en la BBDD 
 

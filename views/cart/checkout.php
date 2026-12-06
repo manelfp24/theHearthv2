@@ -1,3 +1,14 @@
+<?php
+/**
+ * Variables enviadas desde CartController::checkout()
+ * @var float $cartSubtotal
+ * @var float $cartDiscount
+ * @var float $taxAmount
+ * @var float $finalTotal
+ * @var array<int, array<string, mixed>> $appliedOffers
+ */
+?>
+
 <div class="container py-5 cart-container">
     <?php // encabezado de la sección de pago ?>
     <div class="text-center mb-5">
@@ -46,22 +57,50 @@
                     </div>
                 </div>
 
-                <?php // resumen de importes antes de confirmar ?>
+                <?php // resumen de importes antes de confirmar (incluyendo descuentos y ofertas aplicadas) ?>
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-body p-4">
                         <h4 class="mb-3 fw-bold">Order Summary</h4>
                         <div class="d-flex justify-content-between mb-2">
                             <span class="text-muted">Subtotal</span>
-                            <span>$<?= number_format((float) ($cartSubtotal ?? 0), 2) ?></span>
+                            <span class="product-price" data-usd="<?= (float) ($cartSubtotal ?? 0) ?>">
+                                $<?= number_format((float) ($cartSubtotal ?? 0), 2) ?>
+                            </span>
                         </div>
+
+                        <?php // mostramos el descuento y las ofertas aplicadas si el ahorro es mayor que 0 ?>
+                        <?php if (($cartDiscount ?? 0) > 0): ?>
+                            <div class="d-flex justify-content-between text-success fw-semibold mb-1">
+                                <span>Discount</span>
+                                <span>
+                                    -<span class="product-price" data-usd="<?= (float) ($cartDiscount ?? 0) ?>">$<?= number_format((float) ($cartDiscount ?? 0), 2) ?></span>
+                                </span>
+                            </div>
+                            <?php if (!empty($appliedOffers)): ?>
+                                <div class="small text-muted mb-2">
+                                    <?php foreach ($appliedOffers as $offer): ?>
+                                        <div>
+                                            <i class="bi bi-tag-fill text-success me-1"></i>
+                                            <?= htmlspecialchars((string) ($offer['name'] ?? ''), ENT_QUOTES, 'UTF-8') ?>
+                                            (-$<?= number_format((float) ($offer['amount'] ?? 0), 2) ?>)
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            <?php endif; ?>
+                        <?php endif; ?>
+
                         <div class="d-flex justify-content-between mb-2">
                             <span class="text-muted">Sales Tax</span>
-                            <span>$<?= number_format((float) ($taxAmount ?? 0), 2) ?></span>
+                            <span class="product-price" data-usd="<?= (float) ($taxAmount ?? 0) ?>">
+                                $<?= number_format((float) ($taxAmount ?? 0), 2) ?>
+                            </span>
                         </div>
                         <hr>
                         <div class="d-flex justify-content-between fw-bold fs-5">
                             <span>Total</span>
-                            <span>$<?= number_format((float) ($finalTotal ?? 0), 2) ?></span>
+                            <span class="product-price" data-usd="<?= (float) ($finalTotal ?? 0) ?>">
+                                $<?= number_format((float) ($finalTotal ?? 0), 2) ?>
+                            </span>
                         </div>
                     </div>
                 </div>

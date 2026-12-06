@@ -1,4 +1,4 @@
- <?php
+<?php
 // Controlador para registro, login y perfil de usuario
 class UserController{
     
@@ -65,6 +65,8 @@ class UserController{
         $_SESSION['user_name'] = $user->getName();
         $_SESSION['user_last_name'] = $user->getLastName();
         $_SESSION['user_email'] = $user->getEmail();
+        $_SESSION['user_phone'] = $user->getPhone();
+        $_SESSION['user_address'] = $user->getAddress();
         $_SESSION['user_rol'] = $user->getRol();
 
         //una vez iniciada sesión, redirigimos a la pagina principal
@@ -187,9 +189,152 @@ class UserController{
         $_SESSION['user_name'] = $user->getName();
         $_SESSION['user_last_name'] = $user->getLastName();
         $_SESSION['user_email'] = $user->getEmail();
+        $_SESSION['user_phone'] = $user->getPhone();
+        $_SESSION['user_address'] = $user->getAddress();
         $_SESSION['user_rol'] = $user->getRol();
 
         header("Location: " . BASE_URL);
+        exit;
+    }
+
+    // metodo para mostrar el perfil del usuario
+    public function profile()
+    {
+        // si el usuario no ha hecho login, guardamos la ruta destino y redirigimos al login
+        if (empty($_SESSION['user_id'])) {
+            $_SESSION['redirect_after_login'] = 'index.php?controller=User&action=profile';
+            header("Location: " . BASE_URL . "index.php?controller=User&action=login");
+            exit;
+        }
+
+        $userId = (int) $_SESSION['user_id'];
+
+        //buscamos los datos actualizados del usuario en la bbdd gracias a UserDAO
+        $user = $this->userDAO->findById($userId);
+
+        // si el usuario no está en la bbdd, limpiamos sesión y enviamos al login
+        if (!$user) {
+            $_SESSION = [];
+            header("Location: " . BASE_URL . "index.php?controller=User&action=login");
+            exit;
+        }
+
+        // consultamos el último pedido del usuario a través de OrderDAO
+        $orderDAO  = new OrderDAO();
+        $orders     = $orderDAO->getOrdersByUserId($userId);
+
+        // separamos el último pedido para destacarlo arriba y el resto para el historial inferior
+        $lastOrder  = $orders[0] ?? null;
+        $pastOrders = count($orders) > 1 ? array_slice($orders, 1) : [];
+
+        // recogemos posibles mensajes de éxito o error tras actualizar el perfil y los borramos de la sesión
+        $profileSuccess = $_SESSION['profile_success'] ?? null;
+        $profileError   = $_SESSION['profile_error'] ?? null;
+        unset($_SESSION['profile_success'], $_SESSION['profile_error']);
+
+        //caargamos la vista del perfil dentro de la plantilla principal
+        $view = 'views/user/profile.php';
+        require_once 'views/main.php';
+    }
+
+    // funcion para guardar los cambios realizados en los datos personales del perfil
+    public function updateProfile()
+    {
+        // comprobamos que haya una sesión iniciada. si no, redirigimos al login
+        if (empty($_SESSION['user_id'])) {
+            $_SESSION['redirect_after_login'] = 'index.php?controller=User&action=profile';
+            header("Location: " . BASE_URL . "index.php?controller=User&action=login");
+            exit;
+        }
+
+        // si alguien accede a esta URL sin enviar el formulario por POST lo devolvemos al perfil
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header("Location: " . BASE_URL . "index.php?controller=User&action=profile");
+            exit;
+        }
+
+        $userId = (int) $_SESSION['user_id'];
+
+        // recogemos y limpiamos los campos enviados desde el formulario
+        $name        = trim($_POST['name'] ?? '');
+        $lastName    = trim($_POST['last_name'] ?? '');
+        $email       = trim($_POST['email'] ?? '');
+        $phone       = trim($_POST['phone'] ?? '');
+        $address     = trim($_POST['address'] ?? '');
+        $dateOfBirth = trim($_POST['date_of_birth'] ?? '');
+        $password    = $_POST['password'] ?? ''; // opcional: si viene vacío, conservamos la contraseña actual
+
+        // comprobamos que ningún campo personal obligatorio esté vacío
+        if ($name === '' || $lastName === '' || $email === '' || $phone === '' || $address === '' || $dateOfBirth === '') {
+            $_SESSION['profile_error'] = 'All personal details fields are required.';
+            header("Location: " . BASE_URL . "index.php?controller=User&action=profile");
+            exit;
+        }
+
+        // comprobamos que el correo tenga un formato válido
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $_SESSION['profile_error'] = 'Please enter a valid email address.';
+            header("Location: " . BASE_URL . "index.php?controller=User&action=profile");
+            exit;
+        }
+
+        // si el usuario ha escrito una nueva contraseña, validamos que tenga al menos 4 caracteres
+        if ($password !== '' && mb_strlen($password, 'UTF-8') < 4) {
+            $_SESSION['profile_error'] = 'New password must be at least 4 characters long.';
+            header("Location: " . BASE_URL . "index.php?controller=User&action=profile");
+            exit;
+        }
+
+        // comprobamos que el correo no pertenezca ya a otro usuario diferente en la bbdd
+        $existingUser = $this->userDAO->findByEmail($email);
+        if ($existingUser && (int) $existingUser->getId() !== $userId) {
+            $_SESSION['profile_error'] = 'This email address is already registered to another account.';
+            header("Location: " . BASE_URL . "index.php?controller=User&action=profile");
+            exit;
+        }
+
+        // recuperamos el objeto User actual de la bbdd para asegurarnos de que sigue existiendo
+        $user = $this->userDAO->findById($userId);
+        if (!$user) {
+            $_SESSION = [];
+            header("Location: " . BASE_URL . "index.php?controller=User&action=login");
+            exit;
+        }
+
+        // actualizamos las propiedades del objeto User con los nuevos valores
+        $user->setName($name);
+        $user->setLastName($lastName);
+        $user->setEmail($email);
+        $user->setPhone($phone);
+        $user->setAddress($address);
+        $user->setDateOfBirth($dateOfBirth);
+
+        // solo marcamos $updatePassword como true y hasheamos la contraseña si el usuario escribió una nueva
+        $updatePassword = false;
+        if ($password !== '') {
+            $user->setPassword(password_hash($password, PASSWORD_DEFAULT));
+            $updatePassword = true;
+        }
+
+        // guardamos los cambios en la bbdd mediante UserDAO::update()
+        $updated = $this->userDAO->update($user, $updatePassword);
+
+        if (!$updated) {
+            $_SESSION['profile_error'] = 'Could not update your profile. Please try again.';
+            header("Location: " . BASE_URL . "index.php?controller=User&action=profile");
+            exit;
+        }
+
+        // refrescamos también los datos guardados en $_SESSION para que el resto de la web muestre la info actualizada
+        $_SESSION['user_name']      = $user->getName();
+        $_SESSION['user_last_name'] = $user->getLastName();
+        $_SESSION['user_email']     = $user->getEmail();
+        $_SESSION['user_phone']     = $user->getPhone();
+        $_SESSION['user_address']   = $user->getAddress();
+
+        // guardamos mensaje de éxito y redirigimos de vuelta al perfil
+        $_SESSION['profile_success'] = 'Your profile has been updated successfully.';
+        header("Location: " . BASE_URL . "index.php?controller=User&action=profile");
         exit;
     }
 }

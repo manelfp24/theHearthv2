@@ -3,6 +3,7 @@
 include_once 'models/ProductDAO.php';
 include_once 'models/Food.php';
 include_once 'models/Drink.php';
+include_once 'models/OfferDAO.php';
 
 class CartController
 {
@@ -17,10 +18,9 @@ class CartController
         }
     }
 
-    // calculamos el subtotal, sales tax (8.875%) y total de las unidades actuales del carrito
+    // calculamos el subtotal, descuentos por ofertas activas, sales tax (8.875%) y total final
     private function calculateTotals(): array
     {
-
         //iniciamos la variable subtotal a 0
         $subtotal = 0.0;
 
@@ -31,15 +31,28 @@ class CartController
 
         //redondeamos el float de $subtotal a 2 decimales
         $subtotal = round($subtotal, 2);
-        $taxRate = defined('SALES_TAX_RATE') ? (float) SALES_TAX_RATE : 0.08875; //ponemos condicional por si la constante no va
-        $taxAmount = round($subtotal * $taxRate, 2); //calculamos los impuestos
-        $finalTotal = round($subtotal + $taxAmount, 2); //le sumamos los impuestos al subtotal para obtener el precio final
 
-        //devolvemos un array asociativo con el precio, impuestos y su suma
+        // consultamos las ofertas aplicables y el posible código promocional guardado en sesión
+        $offerDAO    = new OfferDAO();
+        $promoCode   = $_SESSION['promo_code'] ?? null;
+        $offerResult = $offerDAO->calculateCartDiscounts($_SESSION['cart'], $promoCode);
+
+        // limitamos el descuento como máximo al subtotal del carrito para evitar importes negativos
+        $discount        = min($subtotal, round((float) ($offerResult['discount'] ?? 0.0), 2));
+        $taxableSubtotal = round(max(0.0, $subtotal - $discount), 2);
+
+        $taxRate    = defined('SALES_TAX_RATE') ? (float) SALES_TAX_RATE : 0.08875; //ponemos condicional por si la constante no va
+        $taxAmount  = round($taxableSubtotal * $taxRate, 2); //calculamos los impuestos sobre el subtotal ya descontado
+        $finalTotal = round($taxableSubtotal + $taxAmount, 2); //sumamos los impuestos para obtener el total final
+
+        //devolvemos un array asociativo con subtotal, descuento, impuestos, total y detalle de ofertas
         return [
-            'subtotal'    => $subtotal,
-            'tax_amount'  => $taxAmount,
-            'final_total' => $finalTotal,
+            'subtotal'       => $subtotal,
+            'discount'       => $discount,
+            'tax_amount'     => $taxAmount,
+            'final_total'    => $finalTotal,
+            'applied_offers' => $offerResult['applied_offers'] ?? [],
+            'promo_notice'   => $offerResult['promo_notice'] ?? null,
         ];
     }
 
@@ -51,10 +64,16 @@ class CartController
         $cartItems = $_SESSION['cart'];
         $totals = $this->calculateTotals(); //usamos la funcion anterior para calcular los totales
 
-        //preparamos las variables para la vista
+        //preparamos las variables para la vista e incluimos descuentos, ofertas aplicadas y avisos del código
         $cartSubtotal = $totals['subtotal'];
+        $cartDiscount     = $totals['discount'];
         $taxAmount = $totals['tax_amount'];
         $finalTotal = $totals['final_total'];
+        $appliedOffers    = $totals['applied_offers'];
+        $promoNotice      = $totals['promo_notice'];
+        $appliedPromoCode = $_SESSION['promo_code'] ?? '';
+        $promoError       = $_SESSION['cart_promo_error'] ?? null;
+        unset($_SESSION['cart_promo_error']);
 
         //cargamos la vista
         $view = 'views/cart/index.php';
@@ -164,10 +183,12 @@ class CartController
         $cartItems = $_SESSION['cart']; //recogemos los productos
         $totals = $this->calculateTotals(); //calculamos los totales
 
-        //dejamos creadas las variables para la vista
+        //dejamos creadas las variables para la vista incluyendo el descuento y las ofertas aplicadas
         $cartSubtotal = $totals['subtotal'];
+        $cartDiscount  = $totals['discount'];
         $taxAmount = $totals['tax_amount'];
         $finalTotal = $totals['final_total'];
+        $appliedOffers = $totals['applied_offers'];
 
         //cargamos la vista
         $view = 'views/cart/checkout.php';
@@ -207,7 +228,7 @@ class CartController
         //preparamos los totales, subtotales, etc
         $totals = $this->calculateTotals();
         $subtotal = $totals['subtotal'];
-        $discount = 0.00; // Por ahora 0.00 hasta integrar ofertas/cupones en la confirmación
+        $discount = $totals['discount'];
         $finalTotalWithTax = $totals['final_total'];
 
         $db = DataBase::connect(); //nos conectamos a la bbdd
@@ -306,7 +327,8 @@ class CartController
 
             $db->commit();
 
-            unset($_SESSION['cart']);
+            // limpiamos el carrito y el posible código promocional usado en este pedido
+            unset($_SESSION['cart'], $_SESSION['promo_code'], $_SESSION['cart_promo_error']);
             $_SESSION['last_order_id'] = $orderId;
 
             header('Location: ' . BASE_URL . 'index.php?controller=Cart&action=success&order_id=' . $orderId);
@@ -407,7 +429,7 @@ class CartController
         }
 
         // Consultamos todos los ingredientes asociados a este producto (incluidos por defecto y extras)
-        $productIngredient = ProductDAO::getIngredientsByProductId($productId);
+        $productIngredients = ProductDAO::getIngredientsByProductId($productId);
 
         // cogemos los ingredientes ya guardados en la unidad para reflejar su estado actual en la vista
         $currentIng = $cartItem['ingredients'] ?? ['included' => [], 'added' => [], 'removed' => []];
@@ -518,6 +540,60 @@ class CartController
             $anchor = in_array($section, $allowedSections, true) ? '#section-' . $section : '';
             header('Location: ' . BASE_URL . 'index.php?controller=Product' . $anchor);
         }
+        exit;
+    }
+
+    // función para validar y guardar un código promocional en la sesión del carrito
+    public function applyCode()
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . 'index.php?controller=Cart');
+            exit;
+        }
+
+        // si el carrito está vacío redirigimos directamente
+        if (empty($_SESSION['cart'])) {
+            header('Location: ' . BASE_URL . 'index.php?controller=Cart');
+            exit;
+        }
+
+        $code = strtoupper(trim((string) ($_POST['promo_code'] ?? '')));
+
+        // si el usuario envía el campo vacío, borramos cualquier código anterior y mostramos error
+        if ($code === '') {
+            unset($_SESSION['promo_code']);
+            $_SESSION['cart_promo_error'] = 'Please enter a promo code.';
+            header('Location: ' . BASE_URL . 'index.php?controller=Cart');
+            exit;
+        }
+
+        // comprobamos en bbdd si el código existe, está activo y es válido para hoy
+        $offerDAO  = new OfferDAO();
+        $codeOffer = $offerDAO->findActiveCodeOffer($code);
+
+        if (!$codeOffer) {
+            unset($_SESSION['promo_code']);
+            $_SESSION['cart_promo_error'] = 'Invalid or expired promo code.';
+            header('Location: ' . BASE_URL . 'index.php?controller=Cart');
+            exit;
+        }
+
+        // guardamos el código en sesión; calculateTotals() decidirá automáticamente si mejora las ofertas actuales
+        $_SESSION['promo_code'] = strtoupper(trim((string) $codeOffer->getCode()));
+        unset($_SESSION['cart_promo_error']);
+
+        header('Location: ' . BASE_URL . 'index.php?controller=Cart');
+        exit;
+    }
+
+    // método para quitar manualmente un código promocional guardado en la sesión
+    public function removeCode()
+    {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            unset($_SESSION['promo_code'], $_SESSION['cart_promo_error']);
+        }
+
+        header('Location: ' . BASE_URL . 'index.php?controller=Cart');
         exit;
     }
 }

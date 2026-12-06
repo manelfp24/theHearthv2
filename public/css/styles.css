@@ -243,6 +243,26 @@ body {
     color: white;
 }
 
+/* Conservamos el diseño circular numerado cuando usamos .carousel-indicators de Bootstrap */
+.carousel-indicators-custom {
+    margin: 0;
+    padding: 0;
+    right: auto;
+}
+
+.carousel-indicators-custom [data-bs-target].dot {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    width: 35px;
+    height: 35px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    text-indent: 0;
+    opacity: 1;
+}
+
 /* =========================================
    4. FOOTER
    ========================================= */
@@ -1052,6 +1072,68 @@ footer {
     background-color: #000;
     color: #fff;
     transform: scale(1.1);
+}
+
+/* Contenedor posicionado arriba a la derecha para el botón "i" y su tooltip CSS */
+.info-tooltip-wrap {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+/* Quitamos el position:absolute al botón cuando va dentro del contenedor */
+.info-tooltip-wrap .info-icon-btn {
+    position: static;
+}
+
+/* Cajita del tooltip con estilo editorial de The Hearth (oculta por defecto) */
+.info-tooltip-box {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 250px;
+    max-width: calc(100vw - 60px);
+    background-color: var(--hearth-white);
+    color: var(--hearth-black);
+    border-top: 3px solid var(--hearth-red);
+    border-radius: 6px;
+    padding: 12px 14px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+    font-family: 'Libre Baskerville', serif;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    text-align: left;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-6px);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+}
+
+/* Pequeño título superior dentro del tooltip */
+.info-tooltip-title {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--hearth-red);
+    margin-bottom: 6px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #eee;
+}
+
+/* Mostramos el tooltip al pasar el ratón o al tocar/enfocar el botón en móvil */
+.info-tooltip-wrap:hover .info-tooltip-box,
+.info-tooltip-wrap:focus-within .info-tooltip-box {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
 }
 
 /* 2. The Quantity Pill (- 0 +) */

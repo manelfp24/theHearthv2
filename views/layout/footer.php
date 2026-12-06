@@ -122,8 +122,7 @@
     </svg>
 </button>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script src="<?= BASE_URL ?>js/scripts.js"></script>
-<script src="<?= BASE_URL ?>js/currency.js"></script>
+<script src="<?= BASE_URL ?>public/js/scripts.js"></script>
 <script>
     window.BASE_URL = <?= json_encode(defined('BASE_URL') ? BASE_URL : '') ?>;
 </script>

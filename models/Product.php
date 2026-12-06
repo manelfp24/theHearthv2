@@ -1,10 +1,7 @@
- <?php
-
- /**
- * Clase abstracta base para los productos del restaurante. 
- * Agrupa los atributos y métodos comunes y define la estructura 
- * que obligatoriamente implementarán las clases hijas (Food y Drink).
- */
+<?php
+// Clase abstracta base para los productos del restaurante.
+//Agrupa los atributos y métodos comunes y define la estructura
+//que obligatoriamente implementarán las clases hijas (Food y Drink).
 
 abstract class Product{
 
