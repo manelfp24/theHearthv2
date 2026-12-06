@@ -15,21 +15,27 @@ function scrollCuts(direction, trackId) {
     });
 }
 
-// Lógica del botón flotante "Scroll to top" definido en footer.php
 document.addEventListener('DOMContentLoaded', () => {
-    const scrollTopBtn = document.getElementById('scrollTopBtn');
-    if (!scrollTopBtn) return;
 
-    // Mostramos el botón al bajar más de 300px y lo ocultamos al volver arriba
-    window.addEventListener('scroll', () => {
-        scrollTopBtn.classList.toggle('show', window.scrollY > 300);
-    });
-
-    // Al pulsar el botón subimos suavemente hasta arriba del todo
-    scrollTopBtn.addEventListener('click', () => {
-        window.scrollTo({
-            top: 0,
-            behavior: 'smooth',
+    document.querySelectorAll('.nav-arrow-btn[data-scroll-target]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            scrollCuts(btn.dataset.scrollDir, btn.dataset.scrollTarget);
         });
     });
+    
+    const scrollTopBtn = document.getElementById('scrollTopBtn');
+    if (scrollTopBtn) {
+        // Mostramos el botón al bajar más de 300px y lo ocultamos al volver arriba
+        window.addEventListener('scroll', () => {
+            scrollTopBtn.classList.toggle('show', window.scrollY > 300);
+        });
+
+        // Al pulsar el botón subimos suavemente hasta arriba del todo
+        scrollTopBtn.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth',
+            });
+        });
+    }
 });

@@ -147,9 +147,9 @@ else:
                             <div class="d-flex align-items-center justify-content-between mt-3">
 
                                 <div class="quantity-pill">
-                                    <button class="qty-btn" onclick="updateQty(<?= $prodId ?>, -1)">-</button>
+                                    <button type="button" class="qty-btn" data-product-id="<?= $prodId ?>" data-delta="-1" aria-label="Decrease quantity">-</button>
                                     <span class="qty-display" id="qty-<?= $prodId ?>">0</span>
-                                    <button class="qty-btn" onclick="updateQty(<?= $prodId ?>, 1)">+</button>
+                                    <button type="button" class="qty-btn" data-product-id="<?= $prodId ?>" data-delta="1" aria-label="Increase quantity">+</button>
                                 </div>
 
                                 <a href="<?= BASE_URL ?>index.php?controller=Cart&action=customize&product_id=<?= $prodId ?>&return_to=menu"
@@ -157,8 +157,7 @@ else:
                                     Custom Order
                                 </a>
 
-                                <button class="btn btn-sm btn-hearth-add"
-                                    onclick="addToCart(<?= $prodId ?>)">
+                                <button type="button" class="btn btn-sm btn-hearth-add" data-product-id="<?= $prodId ?>">
                                     ADD
                                 </button>
                             </div>

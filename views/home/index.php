@@ -92,21 +92,18 @@
 
         <div class="carousel-nav-container">
             <div class="carousel-nav-pill">
-                <!-- Pasar la función a archivo JS más adelante -->
-                <button class="nav-arrow-btn" onclick="scrollCuts('left', 'cutsTrack')">
+                <button type="button" class="nav-arrow-btn" data-scroll-dir="left" data-scroll-target="cutsTrack" aria-label="Previous cuts">
                     <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="black" stroke-width="2">
                         <path d="M10 2L2 10L10 18" />
                     </svg>
                 </button>
-                <!-- Pasar la función a archivo JS más adelante -->
-                <button class="nav-arrow-btn" onclick="scrollCuts('right', 'cutsTrack')">
+                <button type="button" class="nav-arrow-btn" data-scroll-dir="right" data-scroll-target="cutsTrack" aria-label="Next cuts">
                     <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="black" stroke-width="2">
                         <path d="M2 2L10 10L2 18" />
                     </svg>
                 </button>
             </div>
         </div>
-
     </div>
 </section>
 
@@ -168,14 +165,12 @@
 
         <div class="carousel-nav-container">
             <div class="carousel-nav-pill">
-                <!-- Pasar la función a archivo JS más adelante -->
-                <button class="nav-arrow-btn" onclick="scrollCuts('left', 'drinksTrack')">
+                <button type="button" class="nav-arrow-btn" data-scroll-dir="left" data-scroll-target="drinksTrack" aria-label="Previous spirits">
                     <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="black" stroke-width="2">
                         <path d="M10 2L2 10L10 18" />
                     </svg>
                 </button>
-                <!-- Pasar la función a archivo JS más adelante -->
-                <button class="nav-arrow-btn" onclick="scrollCuts('right', 'drinksTrack')">
+                <button type="button" class="nav-arrow-btn" data-scroll-dir="right" data-scroll-target="drinksTrack" aria-label="Next spirits">
                     <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="black" stroke-width="2">
                         <path d="M2 2L10 10L2 18" />
                     </svg>
