@@ -97,6 +97,7 @@
                                                     REMOVE
                                                 </button>
                                             </form>
+                                        </div>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>

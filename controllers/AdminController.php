@@ -1,5 +1,6 @@
 <?php
 // Controlador del Panel de Administración y de todos los endpoints JSON de la API
+
 include_once 'models/ProductDAO.php';
 include_once 'models/Food.php';
 include_once 'models/Drink.php';
