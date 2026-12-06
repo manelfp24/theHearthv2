@@ -1,33 +1,53 @@
-<!-- Vista de la página principal. -->
 <?php
-// 1. Conectamos a la base de datos de forma segura
-$conn = DataBase::connect();
-
-// 2. Cogemos los cortes de carne (Categoría 1: Meats) de la tabla 'products'
-$sql_meats = "SELECT * FROM products WHERE category_id = 1 AND active = 1 LIMIT 6";
-$result_meats = $conn->query($sql_meats);
-
-// 3. Cogemos bebidas y vinos (Categorías 5: Wines, 6: Spirits) de la tabla 'products'
-$sql_drinks = "SELECT * FROM products WHERE category_id IN (5, 6) AND active = 1 LIMIT 6";
-$result_drinks = $conn->query($sql_drinks);
+/**
+ * Vista de la página principal (Home)
+ * @var array<int, array<string, string>> $heroSlides
+ * @var array<int, Product> $signatureCuts
+ * @var array<int, Product> $craftedDrinks
+ */
 ?>
 
-<!-- BANNER SECTION -->
-<section class="hero-banner" style="background-image: url('<?= BASE_URL ?>public/img/banner1.webp');">
+<!-- BANNER SECTION (CARRUSEL DE PORTADA Y OFERTAS PÚBLICAS) -->
+<section id="heroOffersCarousel" class="carousel slide position-relative" data-bs-ride="carousel" data-bs-interval="7000" data-bs-pause="false">
+    <div class="carousel-inner">
+        <?php foreach ($heroSlides as $index => $slide): ?>
+            <div class="carousel-item <?= $index === 0 ? 'active' : '' ?>">
+                <div class="hero-banner" style="background-image: url('<?= BASE_URL . htmlspecialchars($slide['image'], ENT_QUOTES, 'UTF-8') ?>');">
+                    <div class="overlay"></div>
 
-    <div class="overlay"></div>
+                    <div class="banner-content">
+                        <span class="subheading"><?= htmlspecialchars($slide['subheading'], ENT_QUOTES, 'UTF-8') ?></span>
+                        <h1><?= htmlspecialchars($slide['title'], ENT_QUOTES, 'UTF-8') ?></h1>
 
-    <div class="banner-content">
-        <span class="subheading">DISCOVER</span>
-        <h1>Where Fire Meets Flavour</h1>
-        <a href="index.php?controller=Product" class="cta-button">START ORDER</a>
+                        <?php if ($slide['description'] !== ''): ?>
+                            <p class="text-light mb-4" style="max-width: 560px;">
+                                <?= htmlspecialchars($slide['description'], ENT_QUOTES, 'UTF-8') ?>
+                            </p>
+                        <?php endif; ?>
+
+                        <a href="<?= htmlspecialchars($slide['button_url'], ENT_QUOTES, 'UTF-8') ?>" class="cta-button">
+                            <?= htmlspecialchars($slide['button_text'], ENT_QUOTES, 'UTF-8') ?>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        <?php endforeach; ?>
     </div>
 
-    <div class="carousel-indicators-custom">
-        <span class="dot active">1</span>
-        <span class="dot">2</span>
-        <span class="dot">3</span>
-    </div>
+    <?php if (count($heroSlides) > 1): ?>
+        <div class="carousel-indicators carousel-indicators-custom">
+            <?php foreach ($heroSlides as $index => $slide): ?>
+                <button type="button"
+                        data-bs-target="#heroOffersCarousel"
+                        data-bs-slide-to="<?= $index ?>"
+                        class="dot <?= $index === 0 ? 'active' : '' ?>"
+                        <?= $index === 0 ? 'aria-current="true"' : '' ?>
+                        aria-label="Slide <?= $index + 1 ?>">
+                    <?= $index + 1 ?>
+                </button>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
 </section>
 
 <!-- OUR SIGNATURE CUTS SECTION -->
@@ -52,17 +72,18 @@ $result_drinks = $conn->query($sql_drinks);
 
         <div class="cuts-track" id="cutsTrack">
 
-            <?php if ($result_meats && $result_meats->num_rows > 0): ?>
-                <?php while ($row = $result_meats->fetch_assoc()): ?>
+            <?php if (!empty($signatureCuts)): ?>
+                <?php foreach ($signatureCuts as $cut): ?>
 
                     <div class="cut-card">
                         <div class="img-wrapper">
-                            <img src="<?= BASE_URL . 'public/' . $row['image'] ?>" alt="<?= htmlspecialchars($row['name']) ?>">
+                            <img src="<?= BASE_URL . 'public/' . htmlspecialchars((string) $cut->getImage(), ENT_QUOTES, 'UTF-8') ?>"
+                                 alt="<?= htmlspecialchars((string) $cut->getName(), ENT_QUOTES, 'UTF-8') ?>">
                         </div>
-                        <h3><?= htmlspecialchars($row['name']) ?></h3>
+                        <h3><?= htmlspecialchars((string) $cut->getName(), ENT_QUOTES, 'UTF-8') ?></h3>
                     </div>
 
-                <?php endwhile; ?>
+                <?php endforeach; ?>
             <?php else: ?>
                 <p>No signature cuts available at the moment.</p>
             <?php endif; ?>
@@ -109,7 +130,7 @@ $result_drinks = $conn->query($sql_drinks);
     <div class="container">
 
         <span class="section-subheading">DISCOVER</span>
-        <h2 class="section-title">Our Crafted Spirits</h2>
+        <h2 class="section-title">Our Crafted Spirits & Wines</h2>
 
         <div class="hearth-divider"></div>
 
@@ -120,24 +141,27 @@ $result_drinks = $conn->query($sql_drinks);
             aged to perfection. Explore our full collection and find your perfect complement.
         </p>
 
-        <a href="index.php?controller=Product" class="btn-outline-black">EXPLORE OUR FULL SELECTION</a>
+        <a href="index.php?controller=Product#section-Wines" class="btn-outline-black">EXPLORE OUR FULL SELECTION</a>
 
     </div>
     <div class="cuts-carousel-container">
 
         <div class="cuts-track" id="drinksTrack">
 
-            <?php if ($result_drinks && $result_drinks->num_rows > 0): ?>
-                <?php while ($drink = $result_drinks->fetch_assoc()): ?>
+            <?php if (!empty($craftedDrinks)): ?>
+                <?php foreach ($craftedDrinks as $drink): ?>
 
                     <div class="cut-card">
                         <div class="img-wrapper">
-                            <img src="<?= BASE_URL . 'public/' . $drink['image'] ?>" alt="<?= htmlspecialchars($drink['name']) ?>">
+                            <img src="<?= BASE_URL . 'public/' . htmlspecialchars((string) $drink->getImage(), ENT_QUOTES, 'UTF-8') ?>"
+                                 alt="<?= htmlspecialchars((string) $drink->getName(), ENT_QUOTES, 'UTF-8') ?>">
                         </div>
-                        <h3><?= htmlspecialchars($drink['name']) ?></h3>
+                        <h3><?= htmlspecialchars((string) $drink->getName(), ENT_QUOTES, 'UTF-8') ?></h3>
                     </div>
 
-                <?php endwhile; ?>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <p>No crafted spirits available at the moment.</p>
             <?php endif; ?>
 
         </div>

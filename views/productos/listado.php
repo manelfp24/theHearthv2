@@ -158,7 +158,7 @@ else:
                                 </a>
 
                                 <button class="btn btn-sm btn-hearth-add"
-                                    onclick="if(typeof checkAuthAndRedirect === 'function' ? checkAuthAndRedirect() : true) { addToCart(<?= $prodId ?>); }">
+                                    onclick="addToCart(<?= $prodId ?>)">
                                     ADD
                                 </button>
                             </div>

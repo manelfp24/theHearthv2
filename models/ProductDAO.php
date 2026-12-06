@@ -311,4 +311,62 @@ class ProductDAO
 
         return $ok;
     }
+
+    // Obtenemos productos activos filtrados por una lista de categorías
+    public static function getByCategories(array $categoryIds, int $limit = 6): array
+    {
+        // Limpiamos los IDs de categoría para quedarnos solo con enteros positivos
+        $cleanIds = array_values(array_filter(array_map('intval', $categoryIds), fn($id) => $id > 0));
+        if (empty($cleanIds) || $limit <= 0) {
+            return [];
+        }
+
+        $con = DataBase::connect();
+
+        // Generamos tantos '?' como categorías lleguen (ej: '?,?') para usar consulta preparada segura
+        $placeholders = implode(',', array_fill(0, count($cleanIds), '?'));
+        $sql = "
+            SELECT p.*, c.name AS product_type
+            FROM products p
+            INNER JOIN categories c ON p.category_id = c.id
+            WHERE p.active = 1 AND p.category_id IN ($placeholders)
+            ORDER BY p.id ASC
+            LIMIT ?
+        ";
+
+        $stmt = $con->prepare($sql);
+        if (!$stmt) {
+            $con->close();
+            return [];
+        }
+
+        $types  = str_repeat('i', count($cleanIds)) . 'i';
+        $params = [...$cleanIds, $limit];
+        $stmt->bind_param($types, ...$params);
+        $stmt->execute();
+        $result = $stmt->get_result();
+
+        $products = [];
+        while ($row = $result->fetch_assoc()) {
+            $categoryType = strtolower((string) $row['product_type']);
+            $className    = in_array($categoryType, ['beverages', 'wines', 'spirits'], true) ? 'Drink' : 'Food';
+
+            $product = new $className();
+            $product->setProductId($row['id']);
+            $product->setCategoryId($row['category_id']);
+            $product->setName($row['name']);
+            $product->setDescription($row['description']);
+            $product->setBasePrice((float) $row['price']);
+            $product->setProductType($row['product_type']);
+            $product->setImage($row['image']);
+            $product->setActive($row['active']);
+
+            $products[] = $product;
+        }
+
+        $stmt->close();
+        $con->close();
+
+        return $products;
+    }
 }

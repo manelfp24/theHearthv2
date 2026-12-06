@@ -57,6 +57,39 @@ class OfferDAO
         return $offers;
     }
 
+    // Obtenemos todas las ofertas públicas activas (excluyendo las de tipo 'code' como THEHEARTH10)
+    // para mostrarlas en el carrusel de la Home independientemente del día de la semana que sea hoy
+    public function getPublicOffers(): array
+    {
+        $sql = "SELECT id, name, description, type, value, code, days_of_week, stackable, start_date, end_date, active
+                FROM offers
+                WHERE active = 1
+                  AND type <> 'code'
+                  AND start_date <= NOW()
+                  AND end_date >= NOW()
+                ORDER BY id ASC";
+
+        $stmt = $this->db->prepare($sql);
+        if (!$stmt) {
+            return [];
+        }
+
+        $stmt->execute();
+        $result = $stmt->get_result();
+
+        // Guardamos todas las filas y cerramos $stmt antes de consultar offer_product en el bucle
+        $rows = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
+        $stmt->close();
+
+        $offers = [];
+        foreach ($rows as $row) {
+            $productIds = $this->getOfferProductIds((int) $row['id']);
+            $offers[]   = $this->buildOffer($row, $productIds);
+        }
+
+        return $offers;
+    }
+
     // buscamos una oferta de tipo "code" activa hoy que coincida con el código introducido por el cliente
     public function findActiveCodeOffer(string $code, ?int $dayOfWeek = null): ?Offer
     {

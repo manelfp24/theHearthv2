@@ -13,19 +13,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= BASE_URL ?>public/css/styles.css">
 
-    <script>
-        // Global API Key para conversión de moneda
-        window.CURRENCY_API_KEY = "3160cd260fff67e88fa708a0";
-    </script>
-</head>
-
-<body>
-
-<script>
-  // Variable global para scripts de sesión
-  window.isUserLoggedIn = <?php echo isset($_SESSION['user_id']) ? 'true' : 'false'; ?>;
-</script>
-
 <!-- define ruta para el enlace del icono de usuario en el nav en base a 
 si se ha iniciado sesión (vista perfil) o no (vista login) y la guarda en la variable 
 $userNavUrl para usarla abajo -->
@@ -53,7 +40,7 @@ $userNavUrl para usarla abajo -->
         <li><a class="dropdown-item" href="index.php?controller=Home">Home Page</a></li>
         <li><a class="dropdown-item" href="index.php?controller=Product">Our Menu</a></li>
         <li><hr class="dropdown-divider"></li>
-        <li><a class="dropdown-item" href="index.php?controller=Cart" onclick="return checkAuthAndRedirect();">Your Cart</a></li>
+        <li><a class="dropdown-item" href="index.php?controller=Cart">Your Cart</a></li>
         <?php if (isset($_SESSION['user_id'])): ?>
           <li><a class="dropdown-item" href="index.php?controller=User&action=profile">My Profile</a></li>
           <li><a class="dropdown-item text-danger" href="index.php?controller=User&action=logout">Log Out</a></li>
@@ -80,7 +67,7 @@ $userNavUrl para usarla abajo -->
         </svg>
       </a>
       <!-- Bolsa de la Compra -->
-      <a href="<?= BASE_URL ?>index.php?controller=Cart" class="nav-icon-link position-relative" onclick="return checkAuthAndRedirect();">
+      <a href="<?= BASE_URL ?>index.php?controller=Cart" class="nav-icon-link position-relative">
         <svg class="custom-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
           <path fill-rule="evenodd" d="M12 11v1H8v13h16V12h-4v-1a4 4 0 0 0-8 0Zm4-2a2 2 0 0 0-2 2v5h-2v-2h-2v9h12v-9h-2v2h-2v-2h-2v-2h2v-1a2 2 0 0 0-2-2Z" clip-rule="evenodd"></path>
         </svg>

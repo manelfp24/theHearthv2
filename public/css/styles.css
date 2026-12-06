@@ -243,6 +243,26 @@ body {
     color: white;
 }
 
+/* Conservamos el diseño circular numerado cuando usamos .carousel-indicators de Bootstrap */
+.carousel-indicators-custom {
+    margin: 0;
+    padding: 0;
+    right: auto;
+}
+
+.carousel-indicators-custom [data-bs-target].dot {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    width: 35px;
+    height: 35px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    text-indent: 0;
+    opacity: 1;
+}
+
 /* =========================================
    4. FOOTER
    ========================================= */
